@@ -431,9 +431,51 @@ static void test_depth(void) {
         fputs("\n", stdout);
 }
 
+static char *prepare_nested_json(const char *open, unsigned depth) {
+        char *s, *p;
+        size_t olen;
+
+        assert_se(open);
+
+        olen = strlen(open);
+        s = p = new(char, olen * depth + 1);
+        if (!s)
+                return NULL;
+
+        for (unsigned i = 0; i < depth; i++)
+                p = mempcpy(p, open, olen);
+        *p = '\0';
+
+        return s;
+}
+
+static void test_parse_depth(void) {
+        _cleanup_(json_variant_unrefp) JsonVariant *v = NULL;
+        _cleanup_free_ char *s = NULL;
+
+        /* Refuse parsing > DEPTH_MAX (currently 2048) levels of nested arrays */
+        s = prepare_nested_json("[", 2049);
+        assert_se(json_parse(s, 0, &v, NULL, NULL) == -ELNRNG);
+        s = mfree(s);
+
+        /* Same for nested objects */
+        s = prepare_nested_json("{\"a\":", 2049);
+        assert_se(json_parse(s, 0, &v, NULL, NULL) == -ELNRNG);
+        s = mfree(s);
+
+        /* <= DEPTH_MAX levels of nested arrays should be refused by EINVAL
+         * later in the parsing process */
+        s = prepare_nested_json("[", 2048);
+        assert_se(json_parse(s, 0, &v, NULL, NULL) == -EINVAL);
+        s = mfree(s);
+
+        /* And the same for nested objects */
+        s = prepare_nested_json("{\"a\":", 2048);
+        assert_se(json_parse(s, 0, &v, NULL, NULL) == -EINVAL);
+}
+
 static void test_normalize(void) {
         log_info("/* %s */", __func__);
-
         _cleanup_(json_variant_unrefp) JsonVariant *v = NULL, *w = NULL;
         _cleanup_free_ char *t = NULL;
 
@@ -570,6 +612,7 @@ int main(int argc, char *argv[]) {
         test_build();
         test_source();
         test_depth();
+        test_parse_depth();
 
         test_normalize();
         test_bisect();
