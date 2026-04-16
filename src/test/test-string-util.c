@@ -286,6 +286,8 @@ static void test_strrep(void) {
         assert_se(streq(one, "waldo"));
         assert_se(streq(three, "waldowaldowaldo"));
         assert_se(streq(zero, ""));
+
+        assert_se(!strrep("waldo", SIZE_MAX - 1));
 }
 
 static void test_string_has_cc(void) {
