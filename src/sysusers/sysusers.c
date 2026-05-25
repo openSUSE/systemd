@@ -701,7 +701,7 @@ static int write_temporary_group(const char *group_path, FILE **tmpfile, char **
                 r = putgrent_with_members(&n, group);
                 if (r < 0)
                         return log_error_errno(r, "Failed to add new group \"%s\" to temporary group file: %m",
-                                               gr->gr_name);
+                                               n.gr_name);
 
                 group_changed = true;
         }
