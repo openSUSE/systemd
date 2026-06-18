@@ -370,12 +370,12 @@ int main(int argc, char *argv[]) {
                    LOG_TARGET_KMSG))
                 bump_sysctl_printk_log_level(LOG_WARNING);
 
-        use_watchdog = getenv("WATCHDOG_USEC");
-        watchdog_device = getenv("WATCHDOG_DEVICE");
+        use_watchdog = secure_getenv("WATCHDOG_USEC");
+        watchdog_device = secure_getenv("WATCHDOG_DEVICE");
         if (watchdog_device) {
                 r = watchdog_set_device(watchdog_device);
                 if (r < 0)
-                        log_warning_errno(r, "Failed to set watchdog device to %s, ignoring: %m",
+                        log_warning_errno(r, "Failed to set watchdog device to '%s', ignoring: %m",
                                           watchdog_device);
         }
 
